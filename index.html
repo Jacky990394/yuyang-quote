@@ -188,11 +188,11 @@
         <div class="info-item"><b>報價單號：</b><span id="q-i"></span></div>
         <div class="info-item"><b>報價日期：</b><span id="q-d"></span></div>
         <div style="border-top:2px dashed #fcd34d; padding-top:15px; margin-top:15px; line-height:1.8; font-weight:bold; color:#1e293b; font-size:1em;">
-          公司：02-2277-7602<br>
-          行動：0928-525-887<br>
-          Email：jacky670901@gmail.com<br>
-          <span style="color:#0f172a;">地址：新北市新莊區後港一路173號3F-3</span><br>
-          <span style="color:#b45309;">報價業務：洪健智</span>
+          <div>公司：02-2277-7602</div>
+          <div>行動：0928-525-887</div>
+          <div>Email：jacky670901@gmail.com</div>
+          <div id="q-company-addr-row" style="color:#0f172a;">地址：<span id="q-company-addr">新北市新莊區後港一路173號3F-3</span></div>
+          <div id="q-sales-rep-row" style="color:#b45309;">報價業務：<span id="q-sales-rep">洪健智</span></div>
         </div>
       </div>
     </div>
@@ -268,7 +268,10 @@
         <div id="signedLockMsg" style="text-align:center; padding:20px; background:#ecfdf5; color:#166534; border:2px solid #a7f3d0; border-radius:12px; font-weight:900; font-size:1.2em; margin-bottom:25px;">✅ 本報價單已由客戶簽署確認</div>
         <div class="sig-layout">
           <div class="sig-canvas-box" id="finalSig"></div>
-          <div style="text-align:right; align-self:flex-end; color:#0f172a; font-size:1.1em;"><b>報價單位：昱揚工程有限公司</b><br>報價業務：洪健智</div>
+          <div style="text-align:right; align-self:flex-end; color:#0f172a; font-size:1.1em;">
+            <b>報價單位：昱揚工程有限公司</b>
+            <div id="q-signed-sales-row">報價業務：<span id="q-signed-sales-rep">洪健智</span></div>
+          </div>
         </div>
       </div>
     </div>
@@ -370,6 +373,30 @@
     document.getElementById('q-j').innerText = d.projectName || "未命名"; 
     document.getElementById('q-a').innerText = d.address || "未填寫"; 
     document.getElementById('q-total').innerText = Number(d.totalPrice).toLocaleString();
+
+    // 報價單位地址與報價業務顯示控制（向下相容舊報價單）
+    var compInfo = {};
+    try { compInfo = JSON.parse(d.companyInfoJSON || '{}'); } catch(e) {}
+    var compAddr = (compInfo.companyAddress !== undefined) ? compInfo.companyAddress : "新北市新莊區後港一路173號3F-3";
+    var salesRep = (compInfo.salesRep !== undefined) ? compInfo.salesRep : "洪健智";
+    var hideSales = !!compInfo.hideSalesRep;
+
+    if (compAddr !== "") {
+      document.getElementById('q-company-addr').innerText = compAddr;
+      document.getElementById('q-company-addr-row').style.display = 'block';
+    } else {
+      document.getElementById('q-company-addr-row').style.display = 'none';
+    }
+
+    if (hideSales || salesRep === "") {
+      document.getElementById('q-sales-rep-row').style.display = 'none';
+      document.getElementById('q-signed-sales-row').style.display = 'none';
+    } else {
+      document.getElementById('q-sales-rep').innerText = salesRep;
+      document.getElementById('q-signed-sales-rep').innerText = salesRep;
+      document.getElementById('q-sales-rep-row').style.display = 'block';
+      document.getElementById('q-signed-sales-row').style.display = 'block';
+    }
     
     if (!d.totalPrice || d.totalPrice === "0" || d.totalPrice === 0) {
       document.getElementById('q-total-section').style.display = 'none';
